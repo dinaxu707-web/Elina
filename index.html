@@ -3,104 +3,261 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>СГУ Элина Сапфир</title>
+  <title>СГУ ЭЛИНА</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
-      margin: 0; padding: 16px;
-      background: #121417; color: #fff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      margin: 0;
+      padding: 16px;
       min-height: 100vh;
+      background: radial-gradient(circle at 50% 25%, #232830 0%, #0b0d10 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
     }
-    .pult {
-      width: 100%; max-width: 360px;
-      background: linear-gradient(145deg, #1e2227, #171a1e);
-      border: 2px solid #2c313a; border-radius: 20px;
-      padding: 20px; box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+
+    /* Контейнер пульта без провода */
+    .handset-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 290px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
-    .header {
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid #2c313a; padding-bottom: 12px; margin-bottom: 18px;
+
+    /* Верхняя клипса-держатель на пульте */
+    .top-clip {
+      width: 18px;
+      height: 14px;
+      background: linear-gradient(180deg, #323741 0%, #15181d 100%);
+      border: 1px solid #3f4654;
+      border-bottom: none;
+      border-radius: 5px 5px 0 0;
+      margin-bottom: -2px;
     }
-    .brand { font-weight: 800; letter-spacing: 1px; font-size: 16px; color: #e2e8f0; }
-    .model { font-size: 12px; color: #38bdf8; font-weight: 700; background: rgba(56,189,248,0.12); padding: 3px 8px; border-radius: 6px; }
-    .led {
-      width: 10px; height: 10px; border-radius: 50%; background: #334155;
-      transition: 0.1s;
+
+    /* Боковая клипса слева */
+    .side-clip {
+      position: absolute;
+      left: -10px;
+      top: 92px;
+      width: 13px;
+      height: 62px;
+      background: linear-gradient(90deg, #121519 0%, #2c313b 65%, #191c22 100%);
+      border: 1px solid #39404d;
+      border-right: none;
+      border-radius: 6px 0 0 6px;
+      box-shadow: -4px 4px 10px rgba(0, 0, 0, 0.65);
     }
-    .led.active { background: #ef4444; box-shadow: 0 0 12px #ef4444; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    button {
-      background: #252a32; border: 1px solid #363d49; color: #f8fafc;
-      padding: 18px 10px; border-radius: 12px; font-size: 14px; font-weight: 700;
-      cursor: pointer; transition: 0.08s; display: flex; flex-direction: column; align-items: center; gap: 4px;
+
+    /* Корпус тангенты / пульта "ЭЛИНА" (обрезан снизу без кабеля) */
+    .handset {
+      position: relative;
+      width: 100%;
+      background: linear-gradient(170deg, #272b33 0%, #16191e 45%, #0d0f13 100%);
+      border: 2px solid #343a46;
+      border-radius: 56px 56px 34px 34px;
+      padding: 20px 22px 24px;
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.85),
+        inset 0 2px 3px rgba(255, 255, 255, 0.14),
+        inset 0 -8px 18px rgba(0, 0, 0, 0.8);
     }
-    button span { font-size: 11px; color: #94a3b8; font-weight: 400; }
-    button:active, button.active {
-      background: #0284c7; border-color: #38bdf8; transform: scale(0.97);
-      box-shadow: 0 0 15px rgba(2,132,199,0.5);
+
+    /* Глянцевая вставка с кнопками */
+    .faceplate {
+      background: linear-gradient(180deg, #1b1e24 0%, #101216 100%);
+      border: 1px solid #2d333e;
+      border-radius: 38px 38px 20px 20px;
+      padding: 14px 14px 16px;
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.85);
     }
-    .full { grid-column: span 2; }
-    .horn { background: #3b1d22; border-color: #7f1d1d; }
-    .horn:active, .horn.active { background: #dc2626; border-color: #f87171; box-shadow: 0 0 15px rgba(220,38,38,0.6); }
-    .stop { background: #1e293b; border-color: #475569; color: #cbd5e1; margin-top: 4px; }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 12px;
+      align-items: center;
+    }
+
+    .ctrl-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #f1f5f9;
+      text-align: center;
+      line-height: 1.15;
+      text-transform: uppercase;
+      min-height: 25px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    /* Круглые серые кнопки пульта */
+    .round-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid #525966;
+      background: radial-gradient(circle at 35% 30%, #b8bec8 0%, #7d8490 65%, #555b66 100%);
+      box-shadow:
+        0 4px 0 #090b0e,
+        0 6px 12px rgba(0, 0, 0, 0.7),
+        inset 0 2px 2px rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 0.05s, box-shadow 0.05s, filter 0.08s;
+    }
+
+    .round-btn:active,
+    .round-btn.active {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #090b0e,
+        0 2px 6px rgba(0, 0, 0, 0.75),
+        inset 0 2px 5px rgba(0, 0, 0, 0.45);
+      filter: brightness(1.18);
+    }
+
+    .round-btn.light-on {
+      border-color: #38bdf8;
+      box-shadow:
+        0 2px 0 #090b0e,
+        0 0 14px rgba(56, 189, 248, 0.75),
+        inset 0 1px 4px rgba(255, 255, 255, 0.6);
+    }
+
+    /* Индикатор-глазок в центре между верхними кнопками */
+    .center-eye {
+      position: absolute;
+      left: 50%;
+      top: 56px;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #090b0e;
+      border: 1px solid #353b47;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9);
+      transition: 0.08s;
+    }
+    .center-eye.lit {
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444, 0 0 18px #dc2626;
+    }
+
+    /* Нижняя плашка с логотипом ЭЛИНА */
+    .logo-plate {
+      margin-top: 18px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #13161b 0%, #0c0e12 100%);
+      border: 1px solid #252a34;
+      text-align: center;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
+    }
+    .logo-text {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      color: #2b303a;
+      text-shadow:
+        -1px -1px 0 rgba(0, 0, 0, 0.9),
+        1px 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Компактная строка быстрой остановки под пультом */
+    .bottom-bar {
+      margin-top: 12px;
+      width: 100%;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .mini-off {
+      background: #1a1f27;
+      color: #cbd5e1;
+      border: 1px solid #343c4a;
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .mini-off:active {
+      background: #991b1b;
+      border-color: #ef4444;
+      color: #fff;
+    }
   </style>
 </head>
-<body>
+<body oncontextmenu="return false;">
 
-<div class="pult">
-  <div class="header">
-    <div>
-      <div class="brand">ЭЛИНА</div>
-      <div class="model">САПФИР 200</div>
+<div class="handset-wrap">
+  <div class="top-clip"></div>
+  <div class="side-clip"></div>
+
+  <div class="handset">
+    <div class="faceplate" style="position: relative;">
+      <div id="eye-led" class="center-eye"></div>
+
+      <div class="top-grid">
+        <!-- 1. MANUAL -->
+        <div class="ctrl-slot">
+          <div class="ctrl-title">MANUAL</div>
+          <button class="round-btn" id="btn-manual" aria-label="MANUAL"
+            onpointerdown="startHold('manual')" onpointerup="stopHold()" onpointercancel="stopHold()"></button>
+        </div>
+
+        <!-- 2. СВЕТ -->
+        <div class="ctrl-slot">
+          <div class="ctrl-title">СВЕТ</div>
+          <button class="round-btn" id="btn-light" aria-label="СВЕТ" onclick="toggleLight()"></button>
+        </div>
+
+        <!-- 3. AIR-HORN -->
+        <div class="ctrl-slot">
+          <div class="ctrl-title">AIR-HORN</div>
+          <button class="round-btn" id="btn-horn" aria-label="AIR-HORN"
+            onpointerdown="startHold('horn')" onpointerup="stopHold()" onpointercancel="stopHold()"></button>
+        </div>
+
+        <!-- 4. ГОРЯЧАЯ КЛАВИША -->
+        <div class="ctrl-slot">
+          <div class="ctrl-title">ГОРЯЧАЯ<br>КЛАВИША</div>
+          <button class="round-btn" id="btn-hot" aria-label="ГОРЯЧАЯ КЛАВИША" onclick="toggleHotKey()"></button>
+        </div>
+      </div>
+
+      <div class="logo-plate">
+        <div class="logo-text">ЭЛИНА</div>
+      </div>
     </div>
-    <div id="led" class="led"></div>
   </div>
 
-  <div class="grid">
-    <!-- Удерживаемые кнопки (работают пока держишь палец) -->
-    <button class="horn full" id="btn-horn"
-      onpointerdown="startHold('horn')" onpointerup="stopHold()" onpointerleave="stopHold()">
-      AIR HORN / КРЯКАЛКА
-      <span>Удерживать</span>
-    </button>
-
-    <button id="btn-manual"
-      onpointerdown="startHold('manual')" onpointerup="stopHold()" onpointerleave="stopHold()">
-      MANUAL
-      <span>Ручной тон</span>
-    </button>
-
-    <button id="btn-krya"
-      onpointerdown="startHold('krya')" onpointerup="stopHold()" onpointerleave="stopHold()">
-      КРЯК (КОРОТКИЙ)
-      <span>Импульс</span>
-    </button>
-
-    <!-- Переключаемые режимы сирены -->
-    <button id="btn-wail" onclick="toggleMode('wail')">
-      WAIL
-      <span>Медленная</span>
-    </button>
-
-    <button id="btn-yelp" onclick="toggleMode('yelp')">
-      YELP
-      <span>Быстрая</span>
-    </button>
-
-    <button id="btn-hilo" onclick="toggleMode('hilo')">
-      HI-LO
-      <span>Двухтональная</span>
-    </button>
-
-    <button id="btn-phaser" onclick="toggleMode('phaser')">
-      PHASER
-      <span>Ультра-быстрая</span>
-    </button>
-
-    <button class="stop full" onclick="stopAll()">ВЫКЛЮЧИТЬ СИРЕНУ (OFF)</button>
+  <div class="bottom-bar">
+    <button class="mini-off" onclick="stopAll()">OFF / СТОП</button>
   </div>
 </div>
 
@@ -109,145 +266,258 @@
   if (tg) { tg.expand(); tg.ready(); }
 
   let ctx = null;
-  let osc = null;
-  let gain = null;
+  let activeNodes = [];
   let timer = null;
-  let currentMode = null;
+  let lightTimer = null;
+  let lightOn = false;
+  let hotActive = false;
 
-  // Если захочешь подключить реальные MP3, впиши ссылки сюда (например: 'wail.mp3')
+  // При желании подставьте имена своих MP3 из репозитория:
+  // 'manual.mp3', 'horn.mp3', 'hot.mp3'
   const customAudio = {
-    horn: '',
-    krya: '',
     manual: '',
-    wail: '',
-    yelp: '',
-    hilo: '',
-    phaser: ''
+    horn: '',
+    hot: ''
   };
   let htmlAudio = null;
+
+  window.addEventListener('pointerup', () => {
+    if (!hotActive) stopAudioOnly();
+  });
 
   function initAudio() {
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === 'suspended') ctx.resume();
   }
 
-  function setLed(on) {
-    document.getElementById('led').classList.toggle('active', on);
+  function vibrate(style = 'medium') {
+    if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred(style);
   }
 
-  function clearActiveButtons() {
-    document.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  function setEye(on) {
+    document.getElementById('eye-led').classList.toggle('lit', on);
+  }
+
+  function clearSoundButtons() {
+    ['btn-manual', 'btn-horn', 'btn-hot'].forEach(id => {
+      document.getElementById(id)?.classList.remove('active');
+    });
+  }
+
+  function makeHornDistortion(amount = 48) {
+    const k = amount;
+    const nSamples = 44100;
+    const curve = new Float32Array(nSamples);
+    const deg = Math.PI / 180;
+    for (let i = 0; i < nSamples; ++i) {
+      const x = (i * 2) / nSamples - 1;
+      curve[i] = ((3 + k) * x * 20 * deg) / (Math.PI + k * Math.abs(x));
+    }
+    return curve;
+  }
+
+  function createHornChain(drive = 50, centerFreq = 1050, q = 1.35, outGainVal = 0.72) {
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = makeHornDistortion(drive);
+    shaper.oversample = '4x';
+
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(185, ctx.currentTime);
+
+    const hornBand = ctx.createBiquadFilter();
+    hornBand.type = 'bandpass';
+    hornBand.frequency.setValueAtTime(centerFreq, ctx.currentTime);
+    hornBand.Q.setValueAtTime(q, ctx.currentTime);
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(3400, ctx.currentTime);
+
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.setValueAtTime(-16, ctx.currentTime);
+    compressor.knee.setValueAtTime(12, ctx.currentTime);
+    compressor.ratio.setValueAtTime(8, ctx.currentTime);
+
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(outGainVal, ctx.currentTime);
+
+    shaper.connect(hp);
+    hp.connect(hornBand);
+    hornBand.connect(lp);
+    lp.connect(compressor);
+    compressor.connect(masterGain);
+    masterGain.connect(ctx.destination);
+
+    activeNodes.push(shaper, hp, hornBand, lp, compressor, masterGain);
+    return { input: shaper };
+  }
+
+  function stopAudioOnly() {
+    clearInterval(timer);
+    timer = null;
+
+    activeNodes.forEach(node => {
+      try {
+        if (typeof node.stop === 'function') node.stop();
+        if (typeof node.disconnect === 'function') node.disconnect();
+      } catch (e) {}
+    });
+    activeNodes = [];
+
+    if (htmlAudio) {
+      htmlAudio.pause();
+      htmlAudio.currentTime = 0;
+      htmlAudio = null;
+    }
+
+    hotActive = false;
+    clearSoundButtons();
+    if (!lightOn) setEye(false);
   }
 
   function stopAll() {
-    clearInterval(timer);
-    timer = null;
-    if (osc) { try { osc.stop(); osc.disconnect(); } catch(e){} osc = null; }
-    if (htmlAudio) { htmlAudio.pause(); htmlAudio.currentTime = 0; htmlAudio = null; }
-    currentMode = null;
-    clearActiveButtons();
-    setLed(false);
+    vibrate('light');
+    lightOn = false;
+    clearInterval(lightTimer);
+    lightTimer = null;
+    document.getElementById('btn-light')?.classList.remove('light-on');
+    stopAudioOnly();
+    setEye(false);
   }
 
-  function playCustomOrSynth(type, loop) {
-    stopAll();
-    if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+  function toggleLight() {
+    vibrate('light');
+    lightOn = !lightOn;
+    const btn = document.getElementById('btn-light');
+    btn.classList.toggle('light-on', lightOn);
+    clearInterval(lightTimer);
+
+    if (!lightOn) {
+      if (!hotActive) setEye(false);
+      return;
+    }
+
+    let state = false;
+    lightTimer = setInterval(() => {
+      state = !state;
+      setEye(state || hotActive);
+    }, 110);
+  }
+
+  function startHold(type) {
+    stopAudioOnly();
+    vibrate('heavy');
+    document.getElementById('btn-' + type)?.classList.add('active');
+    setEye(true);
 
     if (customAudio[type]) {
       htmlAudio = new Audio(customAudio[type]);
-      htmlAudio.loop = loop;
+      htmlAudio.loop = true;
       htmlAudio.play();
-      setLed(true);
-      return true;
-    }
-    return false;
-  }
-
-  // Режимы удержания (Крякалка / Air Horn / Manual)
-  function startHold(type) {
-    if (playCustomOrSynth(type, type !== 'krya')) return;
-    initAudio();
-    setLed(true);
-    document.getElementById('btn-' + type)?.classList.add('active');
-
-    osc = ctx.createOscillator();
-    gain = ctx.createGain();
-    gain.gain.value = 0.35;
-
-    if (type === 'horn') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(165, ctx.currentTime);
-      osc.frequency.linearRampToValueAtTime(155, ctx.currentTime + 0.15);
-    } else if (type === 'krya') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(420, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(190, ctx.currentTime + 0.22);
-      setTimeout(stopHold, 230);
-    } else if (type === 'manual') {
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(350, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(950, ctx.currentTime + 0.6);
-    }
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-  }
-
-  function stopHold() {
-    if (!currentMode) stopAll();
-  }
-
-  // Постоянные режимы сирены
-  function toggleMode(mode) {
-    if (currentMode === mode) { stopAll(); return; }
-    if (playCustomOrSynth(mode, true)) {
-      currentMode = mode;
-      document.getElementById('btn-' + mode)?.classList.add('active');
       return;
     }
 
     initAudio();
-    currentMode = mode;
-    setLed(true);
-    document.getElementById('btn-' + mode)?.classList.add('active');
+    const now = ctx.currentTime;
 
-    osc = ctx.createOscillator();
-    gain = ctx.createGain();
-    osc.type = 'sawtooth';
-    gain.gain.value = 0.3;
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
+    if (type === 'horn') {
+      // Низкий рупорный AIR-HORN с рычащей модуляцией
+      const chain = createHornChain(62, 780, 1.1, 0.8);
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const mod = ctx.createOscillator();
+      const modGain = ctx.createGain();
+
+      osc1.type = 'sawtooth';
+      osc2.type = 'square';
+      osc1.frequency.setValueAtTime(148, now);
+      osc2.frequency.setValueAtTime(111, now);
+
+      mod.type = 'sawtooth';
+      mod.frequency.setValueAtTime(28, now);
+      modGain.gain.setValueAtTime(14, now);
+
+      mod.connect(modGain);
+      modGain.connect(osc1.frequency);
+      osc1.connect(chain.input);
+      osc2.connect(chain.input);
+
+      osc1.start(now);
+      osc2.start(now);
+      mod.start(now);
+      activeNodes.push(osc1, osc2, mod, modGain);
+    } else if (type === 'manual') {
+      // Ручной тон MANUAL (нарастающий сигнал пока держишь)
+      const chain = createHornChain(48, 1120, 1.3, 0.7);
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+
+      osc1.type = 'sawtooth';
+      osc2.type = 'sawtooth';
+      osc1.frequency.setValueAtTime(420, now);
+      osc1.frequency.exponentialRampToValueAtTime(1060, now + 0.55);
+
+      osc2.frequency.setValueAtTime(427, now);
+      osc2.frequency.exponentialRampToValueAtTime(1070, now + 0.55);
+
+      osc1.connect(chain.input);
+      osc2.connect(chain.input);
+      osc1.start(now);
+      osc2.start(now);
+      activeNodes.push(osc1, osc2);
+    }
+  }
+
+  function stopHold() {
+    if (!hotActive) stopAudioOnly();
+  }
+
+  function toggleHotKey() {
+    if (hotActive) {
+      stopAudioOnly();
+      return;
+    }
+
+    stopAudioOnly();
+    vibrate('heavy');
+    hotActive = true;
+    setEye(true);
+    document.getElementById('btn-hot')?.classList.add('active');
+
+    if (customAudio.hot) {
+      htmlAudio = new Audio(customAudio.hot);
+      htmlAudio.loop = true;
+      htmlAudio.play();
+      return;
+    }
+
+    initAudio();
+    const now = ctx.currentTime;
+    const chain = createHornChain(52, 1100, 1.35, 0.68);
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+
+    osc1.type = 'sawtooth';
+    osc2.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(660, now);
+    osc2.frequency.setValueAtTime(668, now);
+
+    osc1.connect(chain.input);
+    osc2.connect(chain.input);
+    osc1.start(now);
+    osc2.start(now);
+    activeNodes.push(osc1, osc2);
 
     let step = 0;
-    if (mode === 'wail') {
-      timer = setInterval(() => {
-        const freq = 650 + Math.sin(step * 0.08) * 350;
-        osc.frequency.setTargetAtTime(freq, ctx.currentTime, 0.05);
-        step++;
-      }, 40);
-    } else if (mode === 'yelp') {
-      timer = setInterval(() => {
-        const freq = 700 + Math.sin(step * 0.45) * 400;
-        osc.frequency.setTargetAtTime(freq, ctx.currentTime, 0.02);
-        step++;
-      }, 25);
-    } else if (mode === 'phaser') {
-      timer = setInterval(() => {
-        const freq = 750 + Math.sin(step * 1.1) * 420;
-        osc.frequency.setTargetAtTime(freq, ctx.currentTime, 0.01);
-        step++;
-      }, 15);
-    } else if (mode === 'hilo') {
-      let high = true;
-      osc.frequency.setValueAtTime(880, ctx.currentTime);
-      timer = setInterval(() => {
-        high = !high;
-        osc.frequency.setValueAtTime(high ? 880 : 660, ctx.currentTime);
-      }, 450);
-    }
+    timer = setInterval(() => {
+      const freq = 720 + Math.sin(step * 0.42) * 390;
+      osc1.frequency.setTargetAtTime(freq, ctx.currentTime, 0.02);
+      osc2.frequency.setTargetAtTime(freq * 1.01, ctx.currentTime, 0.02);
+      step++;
+    }, 25);
   }
 </script>
 </body>
 </html>
+
