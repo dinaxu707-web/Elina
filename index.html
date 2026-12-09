@@ -26,7 +26,6 @@
       color: #fff;
     }
 
-    /* Контейнер пульта без провода */
     .handset-wrap {
       position: relative;
       width: 100%;
@@ -36,7 +35,6 @@
       align-items: center;
     }
 
-    /* Верхняя клипса-держатель на пульте */
     .top-clip {
       width: 18px;
       height: 14px;
@@ -47,7 +45,6 @@
       margin-bottom: -2px;
     }
 
-    /* Боковая клипса слева */
     .side-clip {
       position: absolute;
       left: -10px;
@@ -61,7 +58,6 @@
       box-shadow: -4px 4px 10px rgba(0, 0, 0, 0.65);
     }
 
-    /* Корпус тангенты / пульта "ЭЛИНА" (обрезан снизу без кабеля) */
     .handset {
       position: relative;
       width: 100%;
@@ -75,8 +71,8 @@
         inset 0 -8px 18px rgba(0, 0, 0, 0.8);
     }
 
-    /* Глянцевая вставка с кнопками */
     .faceplate {
+      position: relative;
       background: linear-gradient(180deg, #1b1e24 0%, #101216 100%);
       border: 1px solid #2d333e;
       border-radius: 38px 38px 20px 20px;
@@ -112,7 +108,6 @@
       justify-content: center;
     }
 
-    /* Круглые серые кнопки пульта */
     .round-btn {
       width: 44px;
       height: 44px;
@@ -146,7 +141,6 @@
         inset 0 1px 4px rgba(255, 255, 255, 0.6);
     }
 
-    /* Индикатор-глазок в центре между верхними кнопками */
     .center-eye {
       position: absolute;
       left: 50%;
@@ -165,7 +159,6 @@
       box-shadow: 0 0 10px #ef4444, 0 0 18px #dc2626;
     }
 
-    /* Нижняя плашка с логотипом ЭЛИНА */
     .logo-plate {
       margin-top: 18px;
       padding: 10px 8px;
@@ -185,13 +178,14 @@
         1px 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    /* Компактная строка быстрой остановки под пультом */
     .bottom-bar {
       margin-top: 12px;
       width: 100%;
       display: flex;
       gap: 8px;
       justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
     }
     .mini-off {
       background: #1a1f27;
@@ -210,6 +204,13 @@
       border-color: #ef4444;
       color: #fff;
     }
+    .status-note {
+      font-size: 10px;
+      color: #64748b;
+      width: 100%;
+      text-align: center;
+      margin-top: 2px;
+    }
   </style>
 </head>
 <body oncontextmenu="return false;">
@@ -219,31 +220,27 @@
   <div class="side-clip"></div>
 
   <div class="handset">
-    <div class="faceplate" style="position: relative;">
+    <div class="faceplate">
       <div id="eye-led" class="center-eye"></div>
 
       <div class="top-grid">
-        <!-- 1. MANUAL -->
         <div class="ctrl-slot">
           <div class="ctrl-title">MANUAL</div>
           <button class="round-btn" id="btn-manual" aria-label="MANUAL"
             onpointerdown="startHold('manual')" onpointerup="stopHold()" onpointercancel="stopHold()"></button>
         </div>
 
-        <!-- 2. СВЕТ -->
         <div class="ctrl-slot">
           <div class="ctrl-title">СВЕТ</div>
           <button class="round-btn" id="btn-light" aria-label="СВЕТ" onclick="toggleLight()"></button>
         </div>
 
-        <!-- 3. AIR-HORN -->
         <div class="ctrl-slot">
           <div class="ctrl-title">AIR-HORN</div>
           <button class="round-btn" id="btn-horn" aria-label="AIR-HORN"
             onpointerdown="startHold('horn')" onpointerup="stopHold()" onpointercancel="stopHold()"></button>
         </div>
 
-        <!-- 4. ГОРЯЧАЯ КЛАВИША -->
         <div class="ctrl-slot">
           <div class="ctrl-title">ГОРЯЧАЯ<br>КЛАВИША</div>
           <button class="round-btn" id="btn-hot" aria-label="ГОРЯЧАЯ КЛАВИША" onclick="toggleHotKey()"></button>
@@ -258,6 +255,7 @@
 
   <div class="bottom-bar">
     <button class="mini-off" onclick="stopAll()">OFF / СТОП</button>
+    <div id="status-note" class="status-note">Готов к загрузке MP3 из репозитория</div>
   </div>
 </div>
 
@@ -265,29 +263,70 @@
   const tg = window.Telegram?.WebApp;
   if (tg) { tg.expand(); tg.ready(); }
 
+  // Пропишите сюда точные имена ваших MP3-файлов в корне репозитория Elina
+  const AUDIO_FILES = {
+    horn: 'horn.mp3',     // Air-horn
+    manual: 'manual.mp3', // Manual (первый новый звук)
+    hot: 'hot.mp3'        // Горячая клавиша (второй новый звук)
+  };
+
   let ctx = null;
-  let activeNodes = [];
-  let timer = null;
+  let activeSources = [];
   let lightTimer = null;
   let lightOn = false;
   let hotActive = false;
+  let holdingKey = null;
 
-  // При желании подставьте имена своих MP3 из репозитория:
-  // 'manual.mp3', 'horn.mp3', 'hot.mp3'
-  const customAudio = {
-    manual: '',
-    horn: '',
-    hot: ''
-  };
-  let htmlAudio = null;
+  const decodedBuffers = {};
+  const loadingPromises = {};
 
   window.addEventListener('pointerup', () => {
-    if (!hotActive) stopAudioOnly();
+    if (holdingKey) stopHold();
   });
 
+  function setStatus(text) {
+    const el = document.getElementById('status-note');
+    if (el) el.textContent = text;
+  }
+
   function initAudio() {
-    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') ctx.resume();
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (ctx.state === 'suspended') {
+      ctx.resume();
+    }
+    preloadAllBuffers();
+  }
+
+  function loadBuffer(key) {
+    if (!ctx || !AUDIO_FILES[key]) return Promise.resolve(null);
+    if (decodedBuffers[key]) return Promise.resolve(decodedBuffers[key]);
+    if (loadingPromises[key]) return loadingPromises[key];
+
+    const fileName = AUDIO_FILES[key];
+    loadingPromises[key] = fetch(encodeURIComponent(fileName) + '?v=' + Date.now())
+      .then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.arrayBuffer();
+      })
+      .then(buf => ctx.decodeAudioData(buf))
+      .then(audioBuf => {
+        decodedBuffers[key] = audioBuf;
+        setStatus('Загружен: ' + fileName);
+        return audioBuf;
+      })
+      .catch(() => {
+        delete loadingPromises[key];
+        setStatus('Не найден ' + fileName + ' в репозитории');
+        return null;
+      });
+
+    return loadingPromises[key];
+  }
+
+  function preloadAllBuffers() {
+    Object.keys(AUDIO_FILES).forEach(key => loadBuffer(key));
   }
 
   function vibrate(style = 'medium') {
@@ -304,72 +343,60 @@
     });
   }
 
-  function makeHornDistortion(amount = 48) {
-    const k = amount;
-    const nSamples = 44100;
-    const curve = new Float32Array(nSamples);
-    const deg = Math.PI / 180;
-    for (let i = 0; i < nSamples; ++i) {
-      const x = (i * 2) / nSamples - 1;
-      curve[i] = ((3 + k) * x * 20 * deg) / (Math.PI + k * Math.abs(x));
+  function buildStitchedBuffer(sourceBuf, sustainRepeats = 8) {
+    const sr = sourceBuf.sampleRate;
+    const chCount = sourceBuf.numberOfChannels;
+    const totalLen = sourceBuf.length;
+
+    const attackEnd = Math.min(Math.floor(sr * 0.08), Math.floor(totalLen * 0.1));
+    const loopStart = attackEnd;
+    const loopEnd = Math.max(loopStart + Math.floor(sr * 0.04), Math.floor(totalLen * 0.92));
+    const bodyLen = Math.max(1, loopEnd - loopStart);
+
+    const outLen = attackEnd + bodyLen * sustainRepeats;
+    const outBuf = ctx.createBuffer(chCount, outLen, sr);
+    const crossfadeSamples = Math.min(Math.floor(sr * 0.015), Math.floor(bodyLen * 0.2));
+
+    for (let ch = 0; ch < chCount; ch++) {
+      const srcData = sourceBuf.getChannelData(ch);
+      const dstData = outBuf.getChannelData(ch);
+
+      for (let i = 0; i < attackEnd; i++) {
+        dstData[i] = srcData[i];
+      }
+
+      let writePos = attackEnd;
+      for (let r = 0; r < sustainRepeats; r++) {
+        for (let i = 0; i < bodyLen; i++) {
+          let sample = srcData[loopStart + i];
+          if (crossfadeSamples > 0 && r > 0 && i < crossfadeSamples) {
+            const t = i / crossfadeSamples;
+            const prevSample = srcData[loopStart + bodyLen - crossfadeSamples + i] || 0;
+            sample = prevSample * (1 - t) + sample * t;
+          }
+          dstData[writePos + i] = sample;
+        }
+        writePos += bodyLen;
+      }
     }
-    return curve;
-  }
 
-  function createHornChain(drive = 50, centerFreq = 1050, q = 1.35, outGainVal = 0.72) {
-    const shaper = ctx.createWaveShaper();
-    shaper.curve = makeHornDistortion(drive);
-    shaper.oversample = '4x';
-
-    const hp = ctx.createBiquadFilter();
-    hp.type = 'highpass';
-    hp.frequency.setValueAtTime(185, ctx.currentTime);
-
-    const hornBand = ctx.createBiquadFilter();
-    hornBand.type = 'bandpass';
-    hornBand.frequency.setValueAtTime(centerFreq, ctx.currentTime);
-    hornBand.Q.setValueAtTime(q, ctx.currentTime);
-
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(3400, ctx.currentTime);
-
-    const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.setValueAtTime(-16, ctx.currentTime);
-    compressor.knee.setValueAtTime(12, ctx.currentTime);
-    compressor.ratio.setValueAtTime(8, ctx.currentTime);
-
-    const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(outGainVal, ctx.currentTime);
-
-    shaper.connect(hp);
-    hp.connect(hornBand);
-    hornBand.connect(lp);
-    lp.connect(compressor);
-    compressor.connect(masterGain);
-    masterGain.connect(ctx.destination);
-
-    activeNodes.push(shaper, hp, hornBand, lp, compressor, masterGain);
-    return { input: shaper };
+    return {
+      buffer: outBuf,
+      loopStartSec: attackEnd / sr,
+      loopEndSec: outLen / sr
+    };
   }
 
   function stopAudioOnly() {
-    clearInterval(timer);
-    timer = null;
+    holdingKey = null;
 
-    activeNodes.forEach(node => {
+    activeSources.forEach(src => {
       try {
-        if (typeof node.stop === 'function') node.stop();
-        if (typeof node.disconnect === 'function') node.disconnect();
+        src.stop();
+        src.disconnect();
       } catch (e) {}
     });
-    activeNodes = [];
-
-    if (htmlAudio) {
-      htmlAudio.pause();
-      htmlAudio.currentTime = 0;
-      htmlAudio = null;
-    }
+    activeSources = [];
 
     hotActive = false;
     clearSoundButtons();
@@ -405,68 +432,38 @@
     }, 110);
   }
 
+  function playLoopedFromBuffer(audioBuf, sustainRepeats = 8) {
+    const stitched = buildStitchedBuffer(audioBuf, sustainRepeats);
+    const src = ctx.createBufferSource();
+    src.buffer = stitched.buffer;
+    src.loop = true;
+    src.loopStart = stitched.loopStartSec;
+    src.loopEnd = stitched.loopEndSec;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(1.0, ctx.currentTime);
+
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(0);
+
+    activeSources.push(src, gain);
+  }
+
   function startHold(type) {
     stopAudioOnly();
     vibrate('heavy');
+    holdingKey = type;
     document.getElementById('btn-' + type)?.classList.add('active');
     setEye(true);
-
-    if (customAudio[type]) {
-      htmlAudio = new Audio(customAudio[type]);
-      htmlAudio.loop = true;
-      htmlAudio.play();
-      return;
-    }
-
     initAudio();
-    const now = ctx.currentTime;
 
-    if (type === 'horn') {
-      // Низкий рупорный AIR-HORN с рычащей модуляцией
-      const chain = createHornChain(62, 780, 1.1, 0.8);
-      const osc1 = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      const mod = ctx.createOscillator();
-      const modGain = ctx.createGain();
-
-      osc1.type = 'sawtooth';
-      osc2.type = 'square';
-      osc1.frequency.setValueAtTime(148, now);
-      osc2.frequency.setValueAtTime(111, now);
-
-      mod.type = 'sawtooth';
-      mod.frequency.setValueAtTime(28, now);
-      modGain.gain.setValueAtTime(14, now);
-
-      mod.connect(modGain);
-      modGain.connect(osc1.frequency);
-      osc1.connect(chain.input);
-      osc2.connect(chain.input);
-
-      osc1.start(now);
-      osc2.start(now);
-      mod.start(now);
-      activeNodes.push(osc1, osc2, mod, modGain);
-    } else if (type === 'manual') {
-      // Ручной тон MANUAL (нарастающий сигнал пока держишь)
-      const chain = createHornChain(48, 1120, 1.3, 0.7);
-      const osc1 = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-
-      osc1.type = 'sawtooth';
-      osc2.type = 'sawtooth';
-      osc1.frequency.setValueAtTime(420, now);
-      osc1.frequency.exponentialRampToValueAtTime(1060, now + 0.55);
-
-      osc2.frequency.setValueAtTime(427, now);
-      osc2.frequency.exponentialRampToValueAtTime(1070, now + 0.55);
-
-      osc1.connect(chain.input);
-      osc2.connect(chain.input);
-      osc1.start(now);
-      osc2.start(now);
-      activeNodes.push(osc1, osc2);
-    }
+    loadBuffer(type).then(buf => {
+      if (holdingKey !== type) return;
+      if (buf) {
+        playLoopedFromBuffer(buf, 8);
+      }
+    });
   }
 
   function stopHold() {
@@ -484,40 +481,15 @@
     hotActive = true;
     setEye(true);
     document.getElementById('btn-hot')?.classList.add('active');
-
-    if (customAudio.hot) {
-      htmlAudio = new Audio(customAudio.hot);
-      htmlAudio.loop = true;
-      htmlAudio.play();
-      return;
-    }
-
     initAudio();
-    const now = ctx.currentTime;
-    const chain = createHornChain(52, 1100, 1.35, 0.68);
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
 
-    osc1.type = 'sawtooth';
-    osc2.type = 'sawtooth';
-    osc1.frequency.setValueAtTime(660, now);
-    osc2.frequency.setValueAtTime(668, now);
-
-    osc1.connect(chain.input);
-    osc2.connect(chain.input);
-    osc1.start(now);
-    osc2.start(now);
-    activeNodes.push(osc1, osc2);
-
-    let step = 0;
-    timer = setInterval(() => {
-      const freq = 720 + Math.sin(step * 0.42) * 390;
-      osc1.frequency.setTargetAtTime(freq, ctx.currentTime, 0.02);
-      osc2.frequency.setTargetAtTime(freq * 1.01, ctx.currentTime, 0.02);
-      step++;
-    }, 25);
+    loadBuffer('hot').then(buf => {
+      if (!hotActive) return;
+      if (buf) {
+        playLoopedFromBuffer(buf, 16);
+      }
+    });
   }
 </script>
 </body>
 </html>
-
